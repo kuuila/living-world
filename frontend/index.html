@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦋 Living World - 自生长开放世界</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        #game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        /* UI 层 */
+        #ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        #ui-layer > * {
+            pointer-events: auto;
+        }
+        
+        /* 顶部状态栏 */
+        #status-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 30px;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .stat-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #4ecdc4;
+        }
+        
+        /* 世界信息面板 */
+        #world-info {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            width: 280px;
+            background: rgba(10, 10, 20, 0.9);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #world-info h3 {
+            color: #4ecdc4;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .world-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 13px;
+        }
+        
+        .world-stat:last-child {
+            border-bottom: none;
+        }
+        
+        .world-stat .label {
+            color: #888;
+        }
+        
+        .world-stat .value {
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        /* AI 状态面板 */
+        #ai-status {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 320px;
+            background: rgba(10, 10, 20, 0.9);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #ai-status h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .ai-activity {
+            font-size: 12px;
+            padding: 6px 0;
+            color: #aaa;
+        }
+        
+        .ai-activity.recent {
+            color: #4ecdc4;
+        }
+        
+        /* 玩家反馈面板 */
+        #feedback-panel {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 280px;
+            background: rgba(10, 10, 20, 0.9);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #feedback-panel h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .feedback-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        
+        .feedback-type {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        
+        .feedback-type.explore { background: #4ecdc4; color: #000; }
+        .feedback-type.combat { background: #ff6b6b; color: #000; }
+        .feedback-type.social { background: #ffd700; color: #000; }
+        .feedback-type.build { background: #a855f7; color: #fff; }
+        
+        /* 迷你地图 */
+        #minimap {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid rgba(78, 205, 196, 0.5);
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        
+        #minimap-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 加载画面 */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+        
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #4ecdc4, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .loading-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #ff6b6b);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .loading-text {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        /* 控制提示 */
+        #controls-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        kbd {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载画面 -->
+    <div id="loading">
+        <div class="loading-title">🦋 Living World</div>
+        <div class="loading-subtitle">自生长开放世界 · 游戏即生命体</div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="progress"></div>
+        </div>
+        <div class="loading-text" id="loading-text">初始化世界种子...</div>
+    </div>
+    
+    <!-- 游戏容器 -->
+    <div id="game-container"></div>
+    
+    <!-- UI 层 -->
+    <div id="ui-layer">
+        <!-- 状态栏 -->
+        <div id="status-bar">
+            <div class="stat">
+                <div class="stat-icon">🌍</div>
+                <span>世界年龄: <span class="stat-value" id="world-age">0</span> 天</span>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">👥</div>
+                <span>活跃玩家: <span class="stat-value" id="player-count">1</span></span>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">🧬</div>
+                <span>世界版本: <span class="stat-value" id="world-version">1.0.0</span></span>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">⚡</div>
+                <span>AI 迭代: <span class="stat-value" id="ai-iterations">0</span></span>
+            </div>
+        </div>
+        
+        <!-- 迷你地图 -->
+        <div id="minimap">
+            <canvas id="minimap-canvas"></canvas>
+        </div>
+        
+        <!-- 世界信息 -->
+        <div id="world-info">
+            <h3>🌍 世界状态</h3>
+            <div class="world-stat">
+                <span class="label">地形区块</span>
+                <span class="value" id="chunks">0</span>
+            </div>
+            <div class="world-stat">
+                <span class="label">生物数量</span>
+                <span class="value" id="creatures">0</span>
+            </div>
+            <div class="world-stat">
+                <span class="label">资源点</span>
+                <span class="value" id="resources">0</span>
+            </div>
+            <div class="world-stat">
+                <span class="label">事件触发</span>
+                <span class="value" id="events">0</span>
+            </div>
+            <div class="world-stat">
+                <span class="label">世界熵值</span>
+                <span class="value" id="entropy">0.00</span>
+            </div>
+        </div>
+        
+        <!-- AI 状态 -->
+        <div id="ai-status">
+            <h3>🤖 AI 演化引擎</h3>
+            <div class="ai-activity recent" id="ai-activity-1">等待玩家行为数据...</div>
+            <div class="ai-activity" id="ai-activity-2">-</div>
+            <div class="ai-activity" id="ai-activity-3">-</div>
+            <div class="ai-activity" id="ai-activity-4">-</div>
+        </div>
+        
+        <!-- 玩家反馈 -->
+        <div id="feedback-panel">
+            <h3>📊 行为反馈</h3>
+            <div id="feedback-list">
+                <div class="feedback-item">
+                    <span class="feedback-type explore">探索</span>
+                    <span>进入新区域</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 控制提示 -->
+        <div id="controls-hint">
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 
+            <kbd>空格</kbd> 跳跃 · 
+            <kbd>鼠标</kbd> 视角 · 
+            <kbd>E</kbd> 交互
+        </div>
+    </div>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- 游戏主逻辑 -->
+    <script src="/frontend/game.js"></script>
+</body>
+</html>

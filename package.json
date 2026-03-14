@@ -1,0 +1,34 @@
+{
+  "name": "living-world-game",
+  "version": "1.0.0",
+  "description": "🦋 自生长开放世界游戏 - 游戏即生命体",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "build": "echo '静态文件无需构建'",
+    "test": "echo 'Tests not implemented'"
+  },
+  "keywords": [
+    "game",
+    "open-world",
+    "procedural-generation",
+    "ai",
+    "evolution",
+    "living-world",
+    "webgl",
+    "three.js"
+  ],
+  "author": "Living World Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
