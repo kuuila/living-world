@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🦋 Living World - 自生长开放世界</title>
+    <title>🦋 Living World - 自进化游戏引擎</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -23,7 +23,6 @@
             z-index: 1;
         }
         
-        /* UI 层 */
         #ui-layer {
             position: fixed;
             top: 0;
@@ -34,18 +33,16 @@
             z-index: 10;
         }
         
-        #ui-layer > * {
-            pointer-events: auto;
-        }
+        #ui-layer > * { pointer-events: auto; }
         
-        /* 顶部状态栏 */
+        /* 状态栏 */
         #status-bar {
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
             height: 50px;
-            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%);
             display: flex;
             align-items: center;
             padding: 0 20px;
@@ -60,149 +57,246 @@
         }
         
         .stat-icon {
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: rgba(255,255,255,0.1);
-            border-radius: 6px;
+            border-radius: 8px;
+            font-size: 16px;
         }
         
         .stat-value {
-            font-weight: 600;
+            font-weight: 700;
             color: #4ecdc4;
+            font-size: 16px;
         }
         
-        /* 世界信息面板 */
+        /* 进化架构面板 */
+        #evolution-panel {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            width: 320px;
+            background: rgba(10, 10, 20, 0.95);
+            border: 1px solid rgba(78, 205, 196, 0.4);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+        }
+        
+        #evolution-panel h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .evolution-layer {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            border-left: 3px solid #4ecdc4;
+        }
+        
+        .evolution-layer.layer-1 { border-color: #ff6b6b; }
+        .evolution-layer.layer-2 { border-color: #ffd93d; }
+        .evolution-layer.layer-3 { border-color: #6bcb77; }
+        .evolution-layer.layer-4 { border-color: #4d96ff; }
+        
+        .layer-name {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 6px;
+        }
+        
+        .layer-status {
+            font-size: 12px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ecdc4;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* 世界信息 */
         #world-info {
             position: absolute;
             top: 60px;
             right: 20px;
             width: 280px;
-            background: rgba(10, 10, 20, 0.9);
+            background: rgba(10, 10, 20, 0.95);
             border: 1px solid rgba(78, 205, 196, 0.3);
-            border-radius: 12px;
-            padding: 15px;
-            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
         }
         
         #world-info h3 {
             color: #4ecdc4;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
         }
         
         .world-stat {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
+            padding: 10px 0;
             border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .world-stat .label { color: #888; font-size: 13px; }
+        .world-stat .value { color: #fff; font-weight: 600; }
+        
+        /* Ω-Boss 面板 */
+        #boss-panel {
+            position: absolute;
+            top: 320px;
+            right: 20px;
+            width: 280px;
+            background: rgba(30, 10, 20, 0.95);
+            border: 1px solid rgba(255, 0, 100, 0.5);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        #boss-panel h3 {
+            color: #ff0064;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .boss-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
             font-size: 13px;
         }
         
-        .world-stat:last-child {
-            border-bottom: none;
+        .boss-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ff0064;
+            margin-bottom: 10px;
         }
         
-        .world-stat .label {
-            color: #888;
+        .boss-skills {
+            margin-top: 12px;
         }
         
-        .world-stat .value {
-            color: #fff;
-            font-weight: 500;
+        .skill-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(255, 0, 100, 0.2);
+            border: 1px solid rgba(255, 0, 100, 0.4);
+            border-radius: 20px;
+            font-size: 11px;
+            margin: 3px;
+            color: #ff6b9d;
         }
         
-        /* AI 状态面板 */
-        #ai-status {
+        /* 免疫系统 */
+        #immune-panel {
             position: absolute;
             bottom: 20px;
             left: 20px;
             width: 320px;
-            background: rgba(10, 10, 20, 0.9);
-            border: 1px solid rgba(255, 107, 107, 0.3);
-            border-radius: 12px;
-            padding: 15px;
-            backdrop-filter: blur(10px);
+            background: rgba(10, 20, 20, 0.95);
+            border: 1px solid rgba(0, 255, 100, 0.3);
+            border-radius: 16px;
+            padding: 20px;
         }
         
-        #ai-status h3 {
-            color: #ff6b6b;
-            margin-bottom: 10px;
+        #immune-panel h3 {
+            color: #00ff64;
+            margin-bottom: 15px;
             font-size: 14px;
         }
         
-        .ai-activity {
-            font-size: 12px;
-            padding: 6px 0;
-            color: #aaa;
+        .immune-stat {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
         }
         
-        .ai-activity.recent {
-            color: #4ecdc4;
+        .immune-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: rgba(0,255,100,0.1);
+            border-radius: 8px;
         }
         
-        /* 玩家反馈面板 */
-        #feedback-panel {
+        .immune-num {
+            font-size: 24px;
+            font-weight: 700;
+            color: #00ff64;
+        }
+        
+        .immune-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        /* 模块列表 */
+        #modules-panel {
             position: absolute;
             bottom: 20px;
             right: 20px;
             width: 280px;
-            background: rgba(10, 10, 20, 0.9);
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            border-radius: 12px;
-            padding: 15px;
-            backdrop-filter: blur(10px);
+            max-height: 250px;
+            overflow-y: auto;
+            background: rgba(10, 10, 20, 0.95);
+            border: 1px solid rgba(77, 150, 255, 0.3);
+            border-radius: 16px;
+            padding: 20px;
         }
         
-        #feedback-panel h3 {
-            color: #ffd700;
-            margin-bottom: 10px;
+        #modules-panel h3 {
+            color: #4d96ff;
+            margin-bottom: 15px;
             font-size: 14px;
         }
         
-        .feedback-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px;
-            background: rgba(255,255,255,0.05);
+        .module-item {
+            padding: 10px;
+            background: rgba(77, 150, 255, 0.1);
             border-radius: 8px;
             margin-bottom: 8px;
             font-size: 12px;
         }
         
-        .feedback-type {
-            padding: 2px 6px;
-            border-radius: 4px;
+        .module-action {
+            color: #4d96ff;
+            font-weight: 600;
+        }
+        
+        .module-time {
+            color: #666;
             font-size: 10px;
-            text-transform: uppercase;
-        }
-        
-        .feedback-type.explore { background: #4ecdc4; color: #000; }
-        .feedback-type.combat { background: #ff6b6b; color: #000; }
-        .feedback-type.social { background: #ffd700; color: #000; }
-        .feedback-type.build { background: #a855f7; color: #fff; }
-        
-        /* 迷你地图 */
-        #minimap {
-            position: absolute;
-            top: 60px;
-            left: 20px;
-            width: 150px;
-            height: 150px;
-            background: rgba(0,0,0,0.8);
-            border: 2px solid rgba(78, 205, 196, 0.5);
-            border-radius: 50%;
-            overflow: hidden;
-        }
-        
-        #minimap-canvas {
-            width: 100%;
-            height: 100%;
+            margin-top: 4px;
         }
         
         /* 加载画面 */
@@ -221,10 +315,7 @@
             transition: opacity 0.5s;
         }
         
-        #loading.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
+        #loading.hidden { opacity: 0; pointer-events: none; }
         
         .loading-title {
             font-size: 48px;
@@ -256,12 +347,6 @@
             transition: width 0.3s;
         }
         
-        .loading-text {
-            margin-top: 15px;
-            font-size: 12px;
-            color: #555;
-        }
-        
         /* 控制提示 */
         #controls-hint {
             position: absolute;
@@ -281,95 +366,107 @@
             border-radius: 4px;
             margin: 0 2px;
         }
+        
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
     </style>
 </head>
 <body>
-    <!-- 加载画面 -->
     <div id="loading">
         <div class="loading-title">🦋 Living World</div>
-        <div class="loading-subtitle">自生长开放世界 · 游戏即生命体</div>
-        <div class="loading-bar">
-            <div class="loading-progress" id="progress"></div>
-        </div>
-        <div class="loading-text" id="loading-text">初始化世界种子...</div>
+        <div class="loading-subtitle">自进化游戏引擎 · Game as an Organism</div>
+        <div class="loading-bar"><div class="loading-progress" id="progress"></div></div>
     </div>
     
-    <!-- 游戏容器 -->
     <div id="game-container"></div>
     
-    <!-- UI 层 -->
     <div id="ui-layer">
-        <!-- 状态栏 -->
         <div id="status-bar">
-            <div class="stat">
-                <div class="stat-icon">🌍</div>
-                <span>世界年龄: <span class="stat-value" id="world-age">0</span> 天</span>
-            </div>
-            <div class="stat">
-                <div class="stat-icon">👥</div>
-                <span>活跃玩家: <span class="stat-value" id="player-count">1</span></span>
-            </div>
-            <div class="stat">
-                <div class="stat-icon">🧬</div>
-                <span>世界版本: <span class="stat-value" id="world-version">1.0.0</span></span>
-            </div>
-            <div class="stat">
-                <div class="stat-icon">⚡</div>
-                <span>AI 迭代: <span class="stat-value" id="ai-iterations">0</span></span>
-            </div>
+            <div class="stat"><div class="stat-icon">🌍</div><span>世界年龄: <span class="stat-value" id="world-age">0</span> 天</span></div>
+            <div class="stat"><div class="stat-icon">📈</div><span>版本: <span class="stat-value" id="world-version">1.0.0</span></span></div>
+            <div class="stat"><div class="stat-icon">🧬</div><span>熵值: <span class="stat-value" id="world-entropy">0.00</span></span></div>
+            <div class="stat"><div class="stat-icon">⚡</div><span>活跃模块: <span class="stat-value" id="active-modules">0</span></span></div>
+            <div class="stat"><div class="stat-icon">👥</div><span>玩家: <span class="stat-value" id="player-count">1</span></span></div>
         </div>
         
-        <!-- 迷你地图 -->
-        <div id="minimap">
-            <canvas id="minimap-canvas"></canvas>
+        <!-- 进化架构面板 -->
+        <div id="evolution-panel">
+            <h3>🔄 四层进化架构</h3>
+            
+            <div class="evolution-layer layer-1">
+                <div class="layer-name">🧠 神经感知层</div>
+                <div class="layer-status"><span class="status-dot"></span>收集全服信号</div>
+            </div>
+            
+            <div class="evolution-layer layer-2">
+                <div class="layer-name">⚖️ 议会决议引擎</div>
+                <div class="layer-status"><span class="status-dot"></span>AI 分析决策</div>
+            </div>
+            
+            <div class="evolution-layer layer-3">
+                <div class="layer-name">👻 幽灵程序员</div>
+                <div class="layer-status"><span class="status-dot"></span>代码生成编译</div>
+            </div>
+            
+            <div class="evolution-layer layer-4">
+                <div class="layer-name">🧪 达尔文测试</div>
+                <div class="layer-status"><span class="status-dot"></span>灰度热更新</div>
+            </div>
         </div>
         
         <!-- 世界信息 -->
         <div id="world-info">
             <h3>🌍 世界状态</h3>
-            <div class="world-stat">
-                <span class="label">地形区块</span>
-                <span class="value" id="chunks">0</span>
+            <div class="world-stat"><span class="label">生物群系</span><span class="value" id="biomes">5</span></div>
+            <div class="world-stat"><span class="label">生物数量</span><span class="value" id="creatures">0</span></div>
+            <div class="world-stat"><span class="label">资源点</span><span class="value" id="resources">0</span></div>
+            <div class="world-stat"><span class="label">事件触发</span><span class="value" id="events">0</span></div>
+            <div class="world-stat"><span class="label">生成模块</span><span class="value" id="generated-modules">0</span></div>
+        </div>
+        
+        <!-- Ω-Boss 面板 -->
+        <div id="boss-panel">
+            <h3>🐉 Ω-Boss 状态</h3>
+            <div class="boss-name" id="boss-name">Ω-原初者</div>
+            <div class="boss-stat"><span>等级</span><span id="boss-level">100</span></div>
+            <div class="boss-stat"><span>被击败次数</span><span id="boss-defeats">0</span></div>
+            <div class="boss-skills">
+                <span class="skill-tag" id="skill-1">火焰吐息</span>
+                <span class="skill-tag" id="skill-2">地裂斩</span>
+                <span class="skill-tag" id="skill-3">暗影箭</span>
             </div>
-            <div class="world-stat">
-                <span class="label">生物数量</span>
-                <span class="value" id="creatures">0</span>
-            </div>
-            <div class="world-stat">
-                <span class="label">资源点</span>
-                <span class="value" id="resources">0</span>
-            </div>
-            <div class="world-stat">
-                <span class="label">事件触发</span>
-                <span class="value" id="events">0</span>
-            </div>
-            <div class="world-stat">
-                <span class="label">世界熵值</span>
-                <span class="value" id="entropy">0.00</span>
+            <div style="margin-top: 15px; font-size: 11px; color: #666;">
+                💡 每被击败一次，Boss 将进化并学习玩家的战术
             </div>
         </div>
         
-        <!-- AI 状态 -->
-        <div id="ai-status">
-            <h3>🤖 AI 演化引擎</h3>
-            <div class="ai-activity recent" id="ai-activity-1">等待玩家行为数据...</div>
-            <div class="ai-activity" id="ai-activity-2">-</div>
-            <div class="ai-activity" id="ai-activity-3">-</div>
-            <div class="ai-activity" id="ai-activity-4">-</div>
-        </div>
-        
-        <!-- 玩家反馈 -->
-        <div id="feedback-panel">
-            <h3>📊 行为反馈</h3>
-            <div id="feedback-list">
-                <div class="feedback-item">
-                    <span class="feedback-type explore">探索</span>
-                    <span>进入新区域</span>
+        <!-- 免疫系统 -->
+        <div id="immune-panel">
+            <h3>🛡️ 免疫系统</h3>
+            <div class="immune-stat">
+                <div class="immune-item">
+                    <div class="immune-num" id="immune-alerts">0</div>
+                    <div class="immune-label">警报</div>
+                </div>
+                <div class="immune-item">
+                    <div class="immune-num" id="immune-blocked">0</div>
+                    <div class="immune-label">拦截</div>
+                </div>
+                <div class="immune-item">
+                    <div class="immune-num" id="immune-rollbacks">0</div>
+                    <div class="immune-label">回滚</div>
                 </div>
             </div>
         </div>
         
-        <!-- 控制提示 -->
+        <!-- 模块列表 -->
+        <div id="modules-panel">
+            <h3>📦 活跃模块</h3>
+            <div id="modules-list"></div>
+        </div>
+        
         <div id="controls-hint">
             <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 
             <kbd>空格</kbd> 跳跃 · 
@@ -378,10 +475,7 @@
         </div>
     </div>
     
-    <!-- Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    
-    <!-- 游戏主逻辑 -->
     <script src="/frontend/game.js"></script>
 </body>
 </html>
